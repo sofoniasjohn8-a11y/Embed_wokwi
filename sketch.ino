@@ -42,7 +42,16 @@ LiquidCrystal_I2C lcd(0x27, 16, 2);
 const char* WIFI_NAME = "Wokwi-GUEST";
 const char* WIFI_PASSWORD = "";
 
-const char* WEBHOOK_URL = "";
+// ==================================================
+//                 BACKEND CONFIGURATION
+// ==================================================
+
+const char* BACKEND_URL     = "https://smart-road-accident-backend.vercel.app";
+const char* WORKER_EMAIL    = "your_worker@email.com";
+const char* WORKER_PASSWORD = "your_worker_password";
+const char* DEVICE_ID       = "wokwi-esp32-001";
+
+String bearerToken = "";
 
 // ==================================================
 //                 SIMULATED GPS
@@ -110,60 +119,97 @@ void controlBuzzer() {
 }
 
 // ==================================================
-//                 SEND ALERT FUNCTION
+//                 LOGIN FUNCTION
 // ==================================================
 
-void sendAlert(String alertType) {
+void loginToBackend() {
 
-  String mapsLink =
-    "https://www.google.com/maps/search/hospitals/@"
-    + String(latitude, 6) + ","
-    + String(longitude, 6) + ",14z";
+  if (WiFi.status() != WL_CONNECTED) return;
 
-  Serial.println("\n========== EMERGENCY ALERT ==========");
+  HTTPClient http;
 
-  Serial.println("ALERT: " + alertType);
+  String url = String(BACKEND_URL) + "/api/auth/login";
+  http.begin(url);
+  http.addHeader("Content-Type", "application/json");
 
-  Serial.print("Latitude: ");
-  Serial.println(latitude, 6);
+  String body = "{\"email\":\"" + String(WORKER_EMAIL) + "\","
+                + "\"password\":\"" + String(WORKER_PASSWORD) + "\"}";
 
-  Serial.print("Longitude: ");
-  Serial.println(longitude, 6);
+  int code = http.POST(body);
 
-  Serial.println("Nearby hospital search:");
-  Serial.println(mapsLink);
+  if (code == 200) {
 
-  Serial.println("=====================================");
+    String response = http.getString();
 
-  // Send webhook only if configured.
-  if (WiFi.status() == WL_CONNECTED &&
-      String(WEBHOOK_URL).length() > 0) {
+    // Parse token from: {"token":"..."}
+    int tokenStart = response.indexOf("\"token\":\"") + 9;
+    int tokenEnd   = response.indexOf("\"", tokenStart);
 
-    HTTPClient http;
+    if (tokenStart > 9 && tokenEnd > tokenStart) {
 
-    http.begin(WEBHOOK_URL);
+      bearerToken = response.substring(tokenStart, tokenEnd);
 
-    http.addHeader(
-      "Content-Type",
-      "application/json"
-    );
+      Serial.println("Login successful. Token obtained.");
 
-    String json = "{";
+    } else {
 
-    json += "\"alert\":\"" + alertType + "\",";
-    json += "\"latitude\":" + String(latitude, 6) + ",";
-    json += "\"longitude\":" + String(longitude, 6) + ",";
-    json += "\"hospital_search\":\"" + mapsLink + "\"";
+      Serial.println("Login failed: could not parse token.");
+    }
 
-    json += "}";
+  } else {
 
-    int response = http.POST(json);
-
-    Serial.print("Server response: ");
-    Serial.println(response);
-
-    http.end();
+    Serial.print("Login failed. HTTP code: ");
+    Serial.println(code);
   }
+
+  http.end();
+}
+
+// ==================================================
+//                 POST ACCIDENT FUNCTION
+// ==================================================
+
+void postAccident(String eventType, String notes) {
+
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("No WiFi — accident not posted.");
+    return;
+  }
+
+  if (bearerToken.length() == 0) {
+    Serial.println("No token — attempting login...");
+    loginToBackend();
+    if (bearerToken.length() == 0) return;
+  }
+
+  HTTPClient http;
+
+  String url = String(BACKEND_URL) + "/api/accidents";
+  http.begin(url);
+  http.addHeader("Content-Type", "application/json");
+  http.addHeader("Authorization", "Bearer " + bearerToken);
+
+  String json = "{";
+  json += "\"deviceId\":\"" + String(DEVICE_ID) + "\",";
+  json += "\"eventType\":\"" + eventType + "\",";
+  json += "\"latitude\":"   + String(latitude, 6) + ",";
+  json += "\"longitude\":"  + String(longitude, 6) + ",";
+  json += "\"source\":\"wokwi-simulation\",";
+  json += "\"notes\":\""    + notes + "\"";
+  json += "}";
+
+  int code = http.POST(json);
+
+  Serial.print("POST /api/accidents response: ");
+  Serial.println(code);
+
+  if (code == 401) {
+    // Token expired — login again on next attempt
+    Serial.println("Token expired. Will re-login on next alert.");
+    bearerToken = "";
+  }
+
+  http.end();
 }
 
 // ==================================================
@@ -249,6 +295,8 @@ void setup() {
     Serial.println("\nWiFi connected!");
 
     Serial.println(WiFi.localIP());
+
+    loginToBackend();
 
   } else {
 
@@ -444,7 +492,7 @@ void loop() {
 
     if (!accidentAlertSent) {
 
-      sendAlert("CAR ACCIDENT DETECTED");
+      postAccident("ACCIDENT", "Impact detected by MPU6050");
 
       accidentAlertSent = true;
     }
@@ -469,7 +517,7 @@ void loop() {
 
     if (!fireAlertSent) {
 
-      sendAlert("FIRE OR GAS DANGER DETECTED");
+      postAccident("FIRE", "High temperature or gas detected");
 
       fireAlertSent = true;
     }
@@ -494,14 +542,14 @@ void loop() {
 
     if (!accidentAlertSent) {
 
-      sendAlert("CAR ACCIDENT DETECTED");
+      postAccident("ACCIDENT", "Impact detected by MPU6050");
 
       accidentAlertSent = true;
     }
 
     if (!fireAlertSent) {
 
-      sendAlert("FIRE OR GAS DANGER DETECTED");
+      postAccident("FIRE", "High temperature or gas detected");
 
       fireAlertSent = true;
     }
