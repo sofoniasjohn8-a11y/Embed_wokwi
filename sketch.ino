@@ -47,8 +47,8 @@ const char* WIFI_PASSWORD = "";
 // ==================================================
 
 const char* BACKEND_URL     = "https://smart-road-accident-backend.vercel.app";
-const char* WORKER_EMAIL    = "your_worker@email.com";
-const char* WORKER_PASSWORD = "your_worker_password";
+const char* WORKER_EMAIL    = "yoha@gmail.com";
+const char* WORKER_PASSWORD = "sofonias654321";
 const char* DEVICE_ID       = "wokwi-esp32-001";
 
 String bearerToken = "";
@@ -141,8 +141,8 @@ void loginToBackend() {
 
     String response = http.getString();
 
-    // Parse token from: {"token":"..."}
-    int tokenStart = response.indexOf("\"token\":\"") + 9;
+    // Parse token from: {"accessToken":"..."}
+    int tokenStart = response.indexOf("\"accessToken\":\"") + 15;
     int tokenEnd   = response.indexOf("\"", tokenStart);
 
     if (tokenStart > 9 && tokenEnd > tokenStart) {
