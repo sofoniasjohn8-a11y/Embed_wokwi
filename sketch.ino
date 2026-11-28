@@ -51,7 +51,7 @@ const char* WIFI_PASSWORD = "";
 // Smart Road Accident Detection API.
 // Leave API_BASE_URL empty to keep alerts serial-only.
 
-const char* API_BASE_URL  = "";                  // e.g. "https://your-api.example.com"
+const char* API_BASE_URL  = "https://smart-road-accident-backend.vercel.app";
 
 const char* DEVICE_ID     = "car-safety-01";
 
