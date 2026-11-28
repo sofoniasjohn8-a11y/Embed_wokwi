@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "author": "Mikiyas",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": -28.8, "left": 158.44, "attrs": {} },
+    { "type": "wokwi-mpu6050", "id": "imu1", "top": 3.82, "left": 21.52, "attrs": {} },
+    {
+      "type": "wokwi-gas-sensor",
+      "id": "gas1",
+      "top": 5.6,
+      "left": 252.5,
+      "rotate": 90,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": -122.4,
+      "left": 155.4,
+      "rotate": 90,
+      "attrs": { "volume": "0.1" }
+    },
+    { "type": "wokwi-led", "id": "led1", "top": 6, "left": -34.6, "attrs": { "color": "yellow" } },
+    { "type": "wokwi-led", "id": "led2", "top": 54, "left": -34.6, "attrs": { "color": "red" } },
+    {
+      "type": "wokwi-led",
+      "id": "led3",
+      "top": 102,
+      "left": -34.6,
+      "attrs": { "color": "green" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 243.95,
+      "left": 38.4,
+      "attrs": { "value": "1000" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 205.55,
+      "left": 38.4,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r3",
+      "top": 224.75,
+      "left": 38.4,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd1",
+      "top": 131.2,
+      "left": 341.6,
+      "attrs": { "pins": "i2c" }
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": 67.5,
+      "left": 42.6,
+      "attrs": { "temperature": "-40", "humidity": "0" }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo1",
+      "top": 236.2,
+      "left": 106.6,
+      "rotate": 90,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "imu1:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "imu1:GND", "esp:GND.2", "black", [ "v-28.8", "h172.88", "v28.8" ] ],
+    [ "imu1:SDA", "esp:21", "green", [ "v-38.4", "h201.68", "v86.4", "h28.8" ] ],
+    [ "imu1:SCL", "esp:22", "green", [ "v-28.8", "h211.28", "v48", "h-48" ] ],
+    [ "dht1:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "dht1:SDA", "esp:4", "green", [ "v0" ] ],
+    [ "dht1:GND", "esp:CMD", "black", [ "v0" ] ],
+    [ "gas1:VCC", "esp:5V", "red", [ "v0" ] ],
+    [ "gas1:GND", "esp:GND.3", "black", [ "v-38.4", "h-76" ] ],
+    [ "gas1:AOUT", "esp:34", "green", [ "v0" ] ],
+    [ "bz1:2", "esp:25", "green", [ "h-35.7", "v167.3" ] ],
+    [ "bz1:1", "esp:GND.1", "green", [ "h-35.7", "v225.3" ] ],
+    [ "r2:2", "esp:26", "green", [ "v0" ] ],
+    [ "r2:1", "led3:A", "green", [ "v0" ] ],
+    [ "led3:C", "esp:CMD", "green", [ "v0" ] ],
+    [ "r3:2", "esp:27", "green", [ "v0", "h27.6", "v-124.8", "h19.2" ] ],
+    [ "r3:1", "led2:A", "green", [ "v-134.4", "h-48" ] ],
+    [ "led2:C", "esp:CMD", "green", [ "v0" ] ],
+    [ "r1:2", "esp:14", "green", [ "v0" ] ],
+    [ "r1:1", "led1:A", "green", [ "v0" ] ],
+    [ "led1:C", "esp:CMD", "green", [ "v0" ] ],
+    [ "servo1:GND", "esp:CMD", "black", [ "v-38.4", "h-48" ] ],
+    [ "servo1:V+", "esp:5V", "red", [ "v0" ] ],
+    [ "servo1:PWM", "esp:18", "green", [ "v0" ] ],
+    [ "lcd1:GND", "esp:GND.3", "black", [ "h-76.8", "v-86.4" ] ],
+    [ "lcd1:VCC", "esp:5V", "red", [ "h0" ] ],
+    [ "lcd1:SDA", "esp:21", "green", [ "h-124.8", "v-124.6" ] ],
+    [ "lcd1:SCL", "esp:22", "green", [ "h-134.4", "v-162.9" ] ]
+  ],
+  "dependencies": {}
+}
