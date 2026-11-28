@@ -66,7 +66,7 @@ float longitude = 38.7525;
 
 const float ACCIDENT_THRESHOLD = 15.0;
 const float FIRE_TEMPERATURE = 60.0;
-const int GAS_THRESHOLD = 1800;
+const int GAS_THRESHOLD = 700;
 
 // ==================================================
 //                 SYSTEM VARIABLES
@@ -431,7 +431,10 @@ void loop() {
   Serial.println(carTemperature);
 
   Serial.print("Gas ADC: ");
-  Serial.println(gasValue);
+  Serial.print(gasValue);
+  Serial.print(" (threshold: ");
+  Serial.print(GAS_THRESHOLD);
+  Serial.println(")");
 
   Serial.print("Accident: ");
   Serial.println(accidentDetected ? "YES" : "NO");
@@ -453,7 +456,6 @@ void loop() {
     digitalWrite(GREEN_LED, HIGH);
     digitalWrite(RED_LED, LOW);
     digitalWrite(YELLOW_LED, LOW);
-
     valve.write(0);
 
     lcdLine(0, "CAR STATUS: OK");
