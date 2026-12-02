@@ -11,7 +11,7 @@
       "top": 5.6,
       "left": 252.5,
       "rotate": 90,
-      "attrs": {}
+      "attrs": { "AOUT": "0" }
     },
     {
       "type": "wokwi-buzzer",

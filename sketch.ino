@@ -48,7 +48,7 @@ const char* WIFI_PASSWORD = "";
 
 const char* BACKEND_URL     = "https://smart-road-accident-backend.vercel.app";
 const char* WORKER_EMAIL    = "yoha@gmail.com";
-const char* WORKER_PASSWORD = "sofonias654321";
+const char* WORKER_PASSWORD = "yoha@123";
 const char* DEVICE_ID       = "wokwi-esp32-001";
 
 String bearerToken = "";
@@ -66,7 +66,7 @@ float longitude = 38.7525;
 
 const float ACCIDENT_THRESHOLD = 15.0;
 const float FIRE_TEMPERATURE = 60.0;
-const int GAS_THRESHOLD = 700;
+const int GAS_THRESHOLD = 3800;
 
 // ==================================================
 //                 SYSTEM VARIABLES
@@ -284,7 +284,7 @@ void setup() {
   unsigned long startTime = millis();
 
   while (WiFi.status() != WL_CONNECTED &&
-         millis() - startTime < 15000) {
+         millis() - startTime < 30000) {
 
     delay(500);
     Serial.print(".");
