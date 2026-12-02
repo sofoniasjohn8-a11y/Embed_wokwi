@@ -124,7 +124,12 @@ void controlBuzzer() {
 
 void loginToBackend() {
 
-  if (WiFi.status() != WL_CONNECTED) return;
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("Login skipped — no WiFi.");
+    return;
+  }
+
+  Serial.println("Logging in to backend...");
 
   HTTPClient http;
 
@@ -137,29 +142,33 @@ void loginToBackend() {
 
   int code = http.POST(body);
 
+  Serial.print("Login HTTP code: ");
+  Serial.println(code);
+
   if (code == 200) {
 
     String response = http.getString();
+    Serial.println("Login response: " + response);
 
     // Parse token from: {"accessToken":"..."}
     int tokenStart = response.indexOf("\"accessToken\":\"") + 15;
     int tokenEnd   = response.indexOf("\"", tokenStart);
 
-    if (tokenStart > 9 && tokenEnd > tokenStart) {
+    if (tokenStart > 15 && tokenEnd > tokenStart) {
 
       bearerToken = response.substring(tokenStart, tokenEnd);
 
-      Serial.println("Login successful. Token obtained.");
+      Serial.println("Token obtained successfully.");
 
     } else {
 
-      Serial.println("Login failed: could not parse token.");
+      Serial.println("Could not parse token from response.");
     }
 
   } else {
 
-    Serial.print("Login failed. HTTP code: ");
-    Serial.println(code);
+    Serial.print("Login failed. Response: ");
+    Serial.println(http.getString());
   }
 
   http.end();
@@ -179,7 +188,10 @@ void postAccident(String eventType, String notes) {
   if (bearerToken.length() == 0) {
     Serial.println("No token — attempting login...");
     loginToBackend();
-    if (bearerToken.length() == 0) return;
+    if (bearerToken.length() == 0) {
+      Serial.println("Login failed — cannot post accident.");
+      return;
+    }
   }
 
   HTTPClient http;
@@ -198,15 +210,24 @@ void postAccident(String eventType, String notes) {
   json += "\"notes\":\""    + notes + "\"";
   json += "}";
 
+  Serial.println("Posting accident to backend...");
+  Serial.println("URL: " + url);
+  Serial.println("Body: " + json);
+
   int code = http.POST(json);
 
   Serial.print("POST /api/accidents response: ");
   Serial.println(code);
 
   if (code == 401) {
-    // Token expired — login again on next attempt
     Serial.println("Token expired. Will re-login on next alert.");
     bearerToken = "";
+  } else if (code == 201) {
+    Serial.println("Accident posted successfully!");
+    Serial.println(http.getString());
+  } else {
+    Serial.print("Unexpected response: ");
+    Serial.println(http.getString());
   }
 
   http.end();
@@ -411,6 +432,12 @@ void loop() {
   // -----------------------------------------------
 
   Serial.println("\n========= LIVE READINGS =========");
+
+  Serial.print("WiFi: ");
+  Serial.println(WiFi.status() == WL_CONNECTED ? "CONNECTED" : "DISCONNECTED");
+
+  Serial.print("Token: ");
+  Serial.println(bearerToken.length() > 0 ? "OK" : "MISSING");
 
   Serial.print("X acceleration: ");
   Serial.println(ax);
